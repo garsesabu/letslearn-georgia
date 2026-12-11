@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Let's Learn</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f4ff;color:#202746}
+header{background:#5265e9;color:white;padding:24px 15px;text-align:center}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:18px;box-shadow:0 4px 15px #0001}
+h2{margin-top:0}
+select,button{width:100%;padding:14px;margin:9px 0;border-radius:10px;border:1px solid #ccd2ee;font-size:16px}
+button{background:#5265e9;color:white;border:0;font-weight:bold;cursor:pointer}
+button:hover{background:#394bd0}
+.secondary{background:#e8ebff;color:#3445bd}
+.lesson{background:#f1f4ff;padding:16px;border-radius:12px;line-height:1.7;margin:12px 0}
+.hidden{display:none}
+#answer{font-weight:bold;margin-top:12px}
+footer{text-align:center;color:#777;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 Let's Learn</h1>
+<p>ისწავლე მარტივად და სახალისოდ!</p>
+</header>
+
+<main>
+<section class="card" id="start">
+<h2>დავიწყოთ სწავლა!</h2>
+<label>აირჩიე შენი კლასი:</label>
+<select id="grade">
+<option value="">კლასი</option>
+</select>
+<label>აირჩიე საგანი:</label>
+<select id="subject">
+<option value="">საგანი</option>
+</select>
+<button onclick="showTopics()">გაგრძელება</button>
+</section>
+
+<section class="card hidden" id="topics">
+<h2 id="topicTitle">აირჩიე თემა</h2>
+<div id="topicButtons"></div>
+<button class="secondary" onclick="backStart()">უკან</button>
+</section>
+
+<section class="card hidden" id="lesson">
+<h2 id="lessonTitle"></h2>
+<div class="lesson" id="explanation"></div>
+<h3>შეამოწმე ცოდნა ✏️</h3>
+<p id="question"></p>
+<div id="answers"></div>
+<div id="answer"></div>
+<button class="secondary" onclick="nextQuestion()">შემდეგი კითხვა</button>
+<button class="secondary" onclick="backTopics()">თემებზე დაბრუნება</button>
+</section>
+</main>
+
+<footer>Let's Learn © ისწავლე ყოველდღე!</footer>
+
+<script>
+const subjects=[
+"მათემატიკა","ქართული ენა","ინგლისური",
+"ბუნებისმეტყველება","ისტორია","გეოგრაფია",
+"ფიზიკა","ქიმია","ბიოლოგია","ინფორმატიკა"
+];
+
+const topics={
+"მათემატიკა":[
+["შეკრება","შეკრება ნიშნავს რიცხვების გაერთიანებას. მაგალითად: 3 + 2 = 5.","რამდენია 4 + 3?",["6","7","8"],1],
+["გამოკლება","გამოკლება ნიშნავს ერთი რიცხვიდან მეორის გამოკლებას. მაგალითად: 8 - 3 = 5.","რამდენია 9 - 4?",["4","5","6"],1],
+["გამრავლება","გამრავლება არის ერთი და იმავე რიცხვის რამდენჯერმე შეკრება. მაგალითად: 3 × 2 = 6.","რამდენია 3 × 4?",["7","12","14"],1],
+["გაყოფა","გაყოფა ნიშნავს რიცხვის თანაბარ ნაწილებად განაწილებას.","რამდენია 12 ÷ 3?",["3","4","5"],1]
+],
+"ქართული ენა":[
+["არსებითი სახელი","არსებითი სახელი აღნიშნავს საგანს, ადამიანს ან მოვლენას. მაგალითად: წიგნი, ბავშვი, მზე.","რომელია არსებითი სახელი?",["ლამაზი","სირბილი","წიგნი"],2],
+["ზედსართავი სახელი","ზედსართავი სახელი საგნის ნიშან-თვისებას აღნიშნავს. მაგალითად: ლამაზი, დიდი, წითელი.","რომელია ზედსართავი სახელი?",["სახლი","ლამაზი","წერა"],1],
+["ზმნა","ზმნა აღნიშნავს მოქმედებას ან მდგომარეობას. მაგალითად: წერს, თამაშობს, კითხულობს.","რომელია ზმნა?",["ბურთი","წითელი","კითხულობს"],2]
+],
+"ინგლისური":[
+["Greetings","Hello ნიშნავს გამარჯობას. Goodbye ნიშნავს ნახვამდის.","რას ნიშნავს Hello?",["ნახვამდის","გამარჯობა","მადლობა"],1],
+["Numbers","One ნიშნავს ერთს, Two — ორს, Three — სამს.","რას ნიშნავს Three?",["ორი","სამი","ოთხი"],1],
+["Colors","Red ნიშნავს წითელს, Blue — ლურჯს, Green — მწვანეს.","რას ნიშნავს Blue?",["ლურჯი","წითელი","მწვანე"],0]
+],
+"ბუნებისმეტყველება":[
+["მცენარეები","მცენარეებს ზრდისთვის სჭირდებათ წყალი, სინათლე და ჰაერი.","რა სჭირდება მცენარეს ზრდისთვის?",["მხოლოდ ქვა","წყალი და სინათლე","პლასტმასი"],1],
+["ცხოველები","ცხოველები ცოცხალი ორგანიზმები არიან. მათ სჭირდებათ საკვები და წყალი.","რომელია ცხოველი?",["ძაღლი","მაგიდა","წიგნი"],0]
+],
+"ისტორია":[
+["ისტორიის შესწავლა","ისტორია სწავლობს წარსულში მომხდარ მოვლენებსა და ადამიანების ცხოვრებას.","რას სწავლობს ისტორია?",["მხოლოდ მათემატიკას","წარსულ მოვლენებს","მხოლოდ მცენარეებს"],1]
+],
+"გეოგრაფია":[
+["დედამიწა","დედამიწა ჩვენი პლანეტაა. მასზე არის ხმელეთი და წყალი.","რომელ პლანეტაზე ვცხოვრობთ?",["მარსზე","დედამიწაზე","ვენერაზე"],1]
+],
+"ფიზიკა":[
+["მოძრაობა","მოძრაობა არის სხეულის მდებარეობის ცვლილება დროთა განმავლობაში.","რომელი მოძრაობს?",["მიმავალი მანქანა","მაგიდაზე დადებული წიგნი","კედელი"],0]
+],
+"ქიმია":[
+["ნივთიერებები","ყველაფერი ჩვენს გარშემო სხვადასხვა ნივთიერებისგან შედგება.","რომელია ნივთიერება?",["წყალი","სირბილი","სიმღერა"],0]
+],
+"ბიოლოგია":[
+["ცოცხალი ორგანიზმები","ცოცხალი ორგანიზმები იზრდებიან, იკვებებიან და გარემოსთან ურთიერთობენ.","რომელია ცოცხალი ორგანიზმი?",["ქვა","ხე","სკამი"],1]
+],
+"ინფორმატიკა":[
+["კომპიუტერი","კომპიუტერი მოწყობილობაა, რომელიც ინფორმაციასთან მუშაობაში გვეხმარება.","რისთვის ვიყენებთ კომპიუტერს?",["ინფორმაციის დასამუშავებლად","საჭმლის მოსამზადებლად","წვიმის შესაჩერებლად"],0]
+]
+};
+
+let currentTopics=[];
+let currentIndex=0;
+let score=0;
+
+for(let i=1;i<=12;i++){
+let option=document.createElement("option");
+option.value=i;
+option.textContent=i+" კლასი";
+document.getElementById("grade").appendChild(option);
+}
+
+subjects.forEach(s=>{
+let o=document.createElement("option");
+o.value=s;o.textContent=s;
+document.getElementById("subject").appendChild(o);
+});
+
+function showTopics(){
+let grade=document.getElementById("grade").value;
+let subject=document.getElementById("subject").value;
+if(!grade||!subject){alert("აირჩიე კლასი და საგანი!");return;}
+
+currentTopics=topics[subject]||[];
+document.getElementById("start").classList.add("hidden");
+document.getElementById("topics").classList.remove("hidden");
+document.getElementById("topicTitle").textContent=grade+" კლასი — "+subject;
+
+let area=document.getElementById("topicButtons");
+area.innerHTML="";
+if(currentTopics.length===0){
+area.innerHTML="<p>ამ საგნის გაკვეთილები ჯერ დამატებული არ არის.</p>";
+return;
+}
+currentTopics.forEach((t,i)=>{
+let b=document.createElement("button");
+b.textContent=t[0];
+b.onclick=()=>openLesson(i);
+area.appendChild(b);
+});
+}
+
+function openLesson(i){
+currentIndex=i;
+document.getElementById("topics").classList.add("hidden");
+document.getElementById("lesson").classList.remove("hidden");
+showQuestion();
+}
+
+function showQuestion(){
+let t=currentTopics[currentIndex];
+document.getElementById("lessonTitle").textContent=t[0];
+document.getElementById("explanation").textContent=t[1];
+document.getElementById("question").textContent=t[2];
+document.getElementById("answer").textContent="";
+let area=document.getElementById("answers");
+area.innerHTML="";
+t[3].forEach((a,i)=>{
+let b=document.createElement("button");
+b.className="secondary";
+b.textContent=a;
+b.onclick=()=>checkAnswer(i);
+area.appendChild(b);
+});
+}
+
+function checkAnswer(i){
+let t=currentTopics[currentIndex];
+let result=document.getElementById("answer");
+if(i===t[4]){
+result.textContent="✅ სწორია! ყოჩაღ!";
+result.style.color="green";
+}else{
+result.textContent="❌ არასწორია. სცადე კიდევ!";
+result.style.color="red";
+}
+}
+
+function nextQuestion(){
+currentIndex++;
+if(currentIndex>=currentTopics.length){
+alert("ყოჩაღ! ყველა კითხვა დაასრულე!");
+currentIndex=0;
+}
+showQuestion();
+}
+
+function backStart(){
+document.getElementById("topics").classList.add("hidden");
+document.getElementById("start").classList.remove("hidden");
+}
+
+function backTopics(){
+document.getElementById("lesson").classList.add("hidden");
+document.getElementById("topics").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
